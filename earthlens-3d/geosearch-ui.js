@@ -57,6 +57,10 @@ export function attachPlaceSearch({form,input,box,onSelect,service=createGeocode
     :'Поиск временно недоступен. Попробуйте ещё раз.'));
   }
  }
+ function onInput(){
+  // Results belong to the last submitted query, not the text now being edited.
+  if(!box.hidden)hide(false);
+ }
  function onInputKey(event){
   if(event.key==='Escape'){hide(true);return}
   if(event.key==='ArrowDown'&&!box.hidden){
@@ -78,12 +82,14 @@ export function attachPlaceSearch({form,input,box,onSelect,service=createGeocode
   if(!event.target.closest('#place-search')&&!box.hidden)hide(false);
  }
  form.addEventListener('submit',search);
+ input.addEventListener('input',onInput);
  input.addEventListener('keydown',onInputKey);
  box.addEventListener('keydown',onResultKey);
  doc.addEventListener('pointerdown',onOutside);
  return {search,hide,destroy(){
   disposed=true;epoch++;controller?.abort();service.cancel();
   form.removeEventListener('submit',search);
+  input.removeEventListener('input',onInput);
   input.removeEventListener('keydown',onInputKey);
   box.removeEventListener('keydown',onResultKey);
   doc.removeEventListener('pointerdown',onOutside);
